@@ -86,6 +86,7 @@ class ServiceVehicle < TransamAssetRecord
   validates :ramp_manufacturer_id, inclusion: {in: RampManufacturer.where(name: 'Other').pluck(:id)}, if: Proc.new{|a| a.ramp_manufacturer_id.present? && a.other_ramp_manufacturer.present?}
   validates :serial_number, length: {is: 17}, format: {with: /[A-HJ-NPR-Z0-9]{17}/, message: "VIN must only use characters 0-9 and A-Z (excluding I, O, and Q)"},
             if: :serial_number_required?
+  validates :state_grant_identifier, length: {maximum: 250}
   validate :primary_and_secondary_cannot_match, unless: Proc.new{|a| a.service_vehiclible_type == 'RevenueVehicle'}
   validate :serial_number_unique_with_exceptions
 
@@ -126,6 +127,7 @@ class ServiceVehicle < TransamAssetRecord
     :other_ramp_manufacturer,
     :ada_accessible,
     :primary_fta_mode_type_id,
+    :state_grant_identifier,
     {mileage_updates_attributes: MileageUpdateEvent.allowable_params},
     :secondary_fta_mode_type_ids => [],
   ]
@@ -137,7 +139,8 @@ class ServiceVehicle < TransamAssetRecord
 
   SEARCHABLE_FIELDS = [
       :license_plate,
-      :serial_number
+      :serial_number,
+      :state_grant_identifier
   ]
 
   def dup
@@ -301,7 +304,8 @@ class ServiceVehicle < TransamAssetRecord
 
       primary_fta_mode_type: primary_fta_mode_type.try(:api_json, options),
       secondary_fta_mode_types: secondary_fta_mode_types.map{ |f| f.try(:api_json, options) }, 
-      fta_emergency_contingency_fleet: fta_emergency_contingency_fleet
+      fta_emergency_contingency_fleet: fta_emergency_contingency_fleet,
+      state_grant_identifier: state_grant_identifier
 
       #### TBD 
       # Mileage
@@ -330,6 +334,7 @@ class ServiceVehicle < TransamAssetRecord
       "Characteristics^chassis": chassis.try(:name) == "Other" ? { id: nil, val: other_chassis } : { id: chassis.try(:id), val: chassis_name },
       "Characteristics^fuel_type": fuel_type.try(:name) == "Other" ? { id: nil, val: other_fuel_type } : { id: fuel_type.try(:id), val: fuel_type.try(:name)},
       "Characteristics^gvwr": gross_vehicle_weight,
+      "Funding^state_grant_identifier": state_grant_identifier,
       "Operations^primary_mode": { id: primary_assets_fta_mode_type.try(:fta_mode_type).try(:id), val: primary_assets_fta_mode_type.try(:fta_mode_type).try(:name) },
       "Operations^secondary_modes": secondary_assets_fta_mode_types.map{ |m| {id: m.try(:fta_mode_type).try(:id), val: m.try(:fta_mode_type).try(:name)} },
       "Registration & Title^plate_number": license_plate,
@@ -571,7 +576,8 @@ class ServiceVehicle < TransamAssetRecord
       fuel_type: {label: "Fuel Type", method: :fuel_type_name, url: nil},
       license_plate:{label: "Plate #", method: :license_plate, url: nil},
       primary_mode: {label: "Primary Mode", method: :primary_fta_mode_type_name, url: nil},
-      mileage: {label: "Odometer Reading", method: :formatted_reported_mileage, url: nil}
+      mileage: {label: "Odometer Reading", method: :formatted_reported_mileage, url: nil},
+      state_grant_identifier: {label: "State Grant Identifier", method: :state_grant_identifier, url: nil}
     }
 
     if fields[key]
@@ -587,6 +593,7 @@ class ServiceVehicle < TransamAssetRecord
 
     #Default Fields
     fields ||= [:asset_id,
+              :state_grant_identifier,
               :org_name,
               :vin,
               :manufacturer,
