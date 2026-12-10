@@ -495,6 +495,10 @@ class ServiceVehicle < TransamAssetRecord
                 "type": "integer",
                 "title": "Percent Capital Responsibility"
               },
+              "state_grant_identifier": {
+                "type": "string",
+                "title": "State Grant Identifier"
+              }
               # "ownership_type": FtaOwnershipType.schema_structure,
             },
             "title": "Funding",
