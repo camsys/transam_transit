@@ -126,6 +126,9 @@ RSpec.describe TransamAssetRecord, "#transfer" do
       expect(result).to be_persisted
       expect(result).to be_a(ServiceVehicle)
 
+      # State Grant Identifier persists
+      expect(result.state_grant_identifier).to eq(source.state_grant_identifier)
+
       # Nilled fields (transam_asset_record.rb:60-72)
       expect(result.external_id).to be_nil
       expect(result.disposition_date).to be_nil
