@@ -93,8 +93,9 @@ module TransamTransitPolicyAssetSubtypeRule
 
   def can_copy?
     # is a rule of parent policy &&
-    # if asset type responds to fuel type this is a universal rule for all fuel type
-    self.policy.parent_id.blank? && self.fuel_type_id.nil? && (AssetSubtype.find_by(id: self.asset_subtype_id).asset_type.class_name.constantize.new.respond_to? :fuel_type)
+    # if asset type has a fuel type this is a universal rule for all fuel type.
+    # Decided by class name, not by instantiating it: the legacy asset classes are being retired.
+    self.policy.parent_id.blank? && self.fuel_type_id.nil? && ['Vehicle', 'SupportVehicle', 'RailCar', 'Locomotive'].include?(AssetSubtype.find_by(id: self.asset_subtype_id).asset_type.class_name)
   end
 
   def can_destroy?
@@ -106,10 +107,7 @@ module TransamTransitPolicyAssetSubtypeRule
   end
 
   def child_rule_can_destroy?
-    # check there are no assets of that subtype/fuel type or isnt a rule for a replace with
-    Asset.where(organization_id: self.policy.organization_id, asset_subtype_id: self.asset_subtype_id, fuel_type_id: self.fuel_type_id).count == 0 && PolicyAssetSubtypeRule.where(policy_id: self.policy_id, replace_asset_subtype_id: self.asset_subtype_id, replace_fuel_type_id: self.fuel_type_id).count == 0
-
-
+    # the "no assets, no replace-with rule" check is subtype_fuel_type_rule_used?
     self.policy.parent_id.present? && !(self.subtype_fuel_type_rule_used? [self.policy.organization_id])
   end
 
@@ -123,14 +121,24 @@ module TransamTransitPolicyAssetSubtypeRule
     # then check that it isnt a rule for a replace with in just the parent policy.
     # can assume that child policies have rules for all replace with
     if self.fuel_type_id.present?
-      assets_count = Asset.where(organization_id: org_ids, asset_subtype_id: self.asset_subtype_id, fuel_type_id: self.fuel_type_id).count
       replace_with_rules_count = PolicyAssetSubtypeRule.where(policy_id: self.policy_id, replace_asset_subtype_id: self.asset_subtype_id, replace_fuel_type_id: self.fuel_type_id).count
     else
-      assets_count = Asset.where(organization_id: org_ids, asset_subtype_id: self.asset_subtype_id).count
       replace_with_rules_count = PolicyAssetSubtypeRule.where(policy_id: self.policy_id, replace_asset_subtype_id: self.asset_subtype_id).count
     end
 
-    assets_count > 0 || replace_with_rules_count > 0
+    used_by_assets?(org_ids) || replace_with_rules_count > 0
+  end
+
+  # Is any asset in these organizations using this rule's subtype (and fuel type)?
+  # Overrides core's default (PolicyAssetSubtypeRuleAssetUsage), which counts by
+  # subtype only. Counts surviving assets: fuel_type_id lives on service_vehicles,
+  # which covers ServiceVehicle and RevenueVehicle (RevenueVehicle acts_as ServiceVehicle).
+  def used_by_assets?(org_ids)
+    if self.fuel_type_id.present?
+      ServiceVehicle.where(organization_id: org_ids, asset_subtype_id: self.asset_subtype_id, fuel_type_id: self.fuel_type_id).exists?
+    else
+      TransamAsset.where(organization_id: org_ids, asset_subtype_id: self.asset_subtype_id).exists?
+    end
   end
 
   # Sanitizers

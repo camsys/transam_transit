@@ -24,6 +24,6 @@ FactoryBot.define do
     esl_category_id { 1 }
     fta_funding_type { FtaFundingType.first }
     fta_ownership_type { FtaOwnershipType.first }
-
+    state_grant_identifier { "Test SGI" }
   end
 end

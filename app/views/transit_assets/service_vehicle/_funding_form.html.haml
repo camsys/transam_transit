@@ -10,6 +10,9 @@
       .col-sm-6= editable_asset_field_tag(@asset, :purchase_cost, '* Cost (Purchase)', required: true, type: 'currency', min: 1)
     .col-sm-6
       .row
+        .col-sm-12
+          = editable_asset_field_tag(@asset, :state_grant_identifier, "State Grant Identifier", required: false)
+      .row
         .col-sm-6
           .form-group.form-inline
             %label.control-label

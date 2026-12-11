@@ -28,6 +28,24 @@ RSpec.describe RevenueVehicle, type: :model do
       .to raise_error(ActiveRecord::RecordInvalid,'Validation failed: Serial number has already been taken')
   end
 
+  # TTPLAT-2728
+  it 'should allow state_grant_identifier to save as blank, and not allow longer than 250 characters' do
+    @revenue_vehicle.state_grant_identifier = "1" * 251
+    expect{@revenue_vehicle.save!}
+      .to raise_error(ActiveRecord::RecordInvalid,'Validation failed: State grant identifier is too long (maximum is 250 characters)')
+    @revenue_vehicle.state_grant_identifier = ""
+    expect(@revenue_vehicle.save!).to be true
+    expect(@revenue_vehicle.state_grant_identifier).to eq("")
+  end
+
+  it 'should return state_grant_identifier label from field_library' do
+    expect(@revenue_vehicle.field_library(:state_grant_identifier)[:label]).to eq ("State Grant Identifier")
+  end
+
+  it 'should have state_grant_identifier in FORM_PARAMS' do
+    expect(ServiceVehicle::FORM_PARAMS).to include(:state_grant_identifier)
+  end
+
   it { should respond_to :rowify }
 
   it 'knows how to turn itself into a row for a table' do
@@ -43,6 +61,7 @@ RSpec.describe RevenueVehicle, type: :model do
     expect(@revenue_vehicle.rowify[:service_status][:data]).to eq(@revenue_vehicle.service_status_updates.order(:event_date).last)
     expect(@revenue_vehicle.rowify[:last_life_cycle_action][:data]).to eq(@revenue_vehicle.history.first.try(:asset_event_type).try(:name))
     expect(@revenue_vehicle.rowify[:life_cycle_action_date][:data]).to eq(@revenue_vehicle.history.first.try(:event_date))
+    expect(@revenue_vehicle.rowify([:state_grant_identifier])[:state_grant_identifier][:data]).to eq(@revenue_vehicle.state_grant_identifier)
   end
 
 end
