@@ -370,6 +370,7 @@ module TableTools
             .or(TransamAsset.arel_table[:other_manufacturer_model].matches(search_string))
             .or(ServiceVehicle.arel_table[:serial_number].matches(search_string))
             .or(TransamAsset.arel_table[:external_id].matches(search_string))
+            .or(ServiceVehicle.arel_table[:state_grant_identifier].matches(search_string))
             .or(ServiceVehicle.arel_table[:license_plate].matches(search_string))
             .or(ServiceVehicle.arel_table[:vehicle_length_unit].matches(search_string))
             .or(ServiceVehicle.arel_table[:other_fuel_type].matches(search_string))

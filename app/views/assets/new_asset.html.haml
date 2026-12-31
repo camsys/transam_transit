@@ -8,7 +8,7 @@
 
           - if @organization_list.count > 1
             - if params[:parent_id]
-              = hidden_field_tag :organization_id, Asset.find_by(id: params[:parent_id]).organization_id
+              = hidden_field_tag :organization_id, TransamAsset.find_by(id: params[:parent_id]).organization_id
               = hidden_field_tag :parent_id, params[:parent_id]
             - else
               .form-group

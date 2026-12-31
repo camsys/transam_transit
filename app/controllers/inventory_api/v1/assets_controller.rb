@@ -542,6 +542,7 @@ class InventoryApi::V1::AssetsController < Api::ApiController
                 chassis_id: "Characteristics^chassis^id",
                 chassis_name: "Characteristics^chassis^val",
                 gross_vehicle_weight: "Characteristics^gvwr",
+                state_grant_identifier: "Funding^state_grant_identifier",
                 license_plate: "Registration & Title^plate_number",
                 primary_fta_mode_type_id: "Operations^primary_mode^id",
                 secondary_fta_mode_type_ids: "Operations^secondary_modes",

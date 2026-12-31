@@ -1449,16 +1449,6 @@ end
 puts "======= Processing TransAM Transit Reports  ======="
 
 reports = [
-  {:active => 0, :belongs_to => 'report_type', :type => "Inventory Report",
-    :name => 'Useful Life Consumed Report',
-    :class_name => "ServiceLifeConsumedReport",
-    :view_name => "generic_chart",
-    :show_in_nav => 1,
-    :show_in_dashboard => 0,
-    :roles => 'guest,user',
-    :description => 'Displays a summary of the amount of useful life that has been consumed as a percentage of all assets.',
-    :chart_type => 'column',
-    :chart_options => "{is3D : true, isStacked: true, fontSize: 10, hAxis: {title: 'Percent of expected useful life consumed'}, vAxis: {title: 'Share of all assets'}}"},
   {:active => 1, :belongs_to => 'report_type', :type => "Inventory Report",
     :name => 'Asset Condition Report',
     :class_name => "AssetConditionReport",

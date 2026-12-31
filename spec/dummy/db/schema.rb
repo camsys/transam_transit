@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_09_30_182015) do
+ActiveRecord::Schema.define(version: 2026_11_27_191226) do
 
   create_table "activities", options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC", force: :cascade do |t|
     t.string "object_key", limit: 12
@@ -1927,6 +1927,7 @@ ActiveRecord::Schema.define(version: 2026_09_30_182015) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "serial_number", null: false
+    t.string "state_grant_identifier"
     t.index ["chassis_id"], name: "index_service_vehicles_on_chassis_id"
     t.index ["dual_fuel_type_id"], name: "index_service_vehicles_on_dual_fuel_type_id"
     t.index ["fuel_type_id"], name: "index_service_vehicles_on_fuel_type_id"

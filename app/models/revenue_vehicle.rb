@@ -408,6 +408,10 @@ class RevenueVehicle < TransamAssetRecord
                 "title": "Percent Capital Responsibility"
               },
               "ownership_type": FtaOwnershipType.schema_structure,
+              "state_grant_identifier": {
+                "type": "string",
+                "title": "State Grant Identifier"
+              }
             },
             "title": "Funding",
             "type": "object",

@@ -68,6 +68,8 @@
             %i.fa.fa-usd
           = f.number_field :purchase_cost, :class => "form-control", required: true, :min => 0, :label => false
 
+        = f.input :state_grant_identifier, :label => "State Grant Identifier", :required => false, :maxlength => 250
+
         .form-group.required.radio-buttons-inline
           %label.required.control-label
             %abbr{title: 'required'} *

@@ -7,6 +7,7 @@ FactoryBot.define do
     purchased_new { false }
     in_service_date { Date.today - 99.days }
     policy_replacement_year { Date.today.year + 20 }
+    state_grant_identifier {"Test SGI"}
 
     # Legacy asset_subtype_id, still required at the TransamAsset level. Resolved by name
     # (not a bare id) against the seeded row that best matches a non-revenue service vehicle.

@@ -30,7 +30,6 @@ Rails.application.routes.draw do
   end
 
   resources :inventory, :only => [], :controller => 'assets' do
-    resources :facility_rollup_wizard, controller: 'assets/facility_rollup_wizard'
     collection do
       get 'filter', to: 'assets/asset_filter#filter'
     end
